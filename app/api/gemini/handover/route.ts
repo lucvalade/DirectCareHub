@@ -35,11 +35,42 @@ Output valid JSON adhering strictly to:
 }
 `;
 
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const ALLOWED_AUDIO_TYPES = new Set([
+  'audio/webm',
+  'audio/mp4',
+  'audio/wav',
+  'audio/mpeg',
+  'audio/ogg',
+  'audio/x-m4a',
+]);
+
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const audioFile = formData.get('audio') as File | null;
-    const authorName = (formData.get('authorName') as string) || 'Attendant';
+    const audioEntry = formData.get('audio');
+    const audioFile = audioEntry instanceof File ? audioEntry : null;
+    const rawAuthorName = formData.get('authorName');
+    const authorName =
+      typeof rawAuthorName === 'string' && rawAuthorName.trim()
+        ? rawAuthorName.trim().slice(0, 100)
+        : 'Attendant';
+
+    if (audioFile) {
+      if (audioFile.size > MAX_AUDIO_BYTES) {
+        return NextResponse.json(
+          { error: 'Audio handover exceeds the 25MB size limit.' },
+          { status: 413 }
+        );
+      }
+      const baseMime = (audioFile.type || 'audio/webm').split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_AUDIO_TYPES.has(baseMime)) {
+        return NextResponse.json(
+          { error: 'Unsupported audio file format.' },
+          { status: 400 }
+        );
+      }
+    }
 
     if (!process.env.GEMINI_API_KEY) {
       // Graceful fallback when API key is pending configuration in workspace
@@ -50,27 +81,27 @@ export async function POST(req: NextRequest) {
           'Hoyer transfer to power wheelchair (sling checked)',
           'Morning hygiene and skin inspection (no redness)',
           'Hydration assistance (750ml water consumed)',
-          'Restocked barrier cream and gloves in bathroom'
+          'Restocked barrier cream and gloves in bathroom',
         ],
         skinIntegrityNotes: 'Coccyx and heels clear. No signs of pressure breakdown.',
         bowelBladderNotes: 'Normal void at 09:30 AM. No discomfort noted.',
         suppliesNeeded: ['Nitrile gloves (Size M)', 'Chux waterproof underpads'],
         redFlags: [],
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     }
 
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-    let audioPart: any = null;
+    let audioPart: { inlineData: { mimeType: string; data: string } } | null = null;
     if (audioFile) {
       const buffer = await audioFile.arrayBuffer();
       const base64 = Buffer.from(buffer).toString('base64');
       audioPart = {
         inlineData: {
-          mimeType: audioFile.type || 'audio/webm',
-          data: base64
-        }
+          mimeType: (audioFile.type || 'audio/webm').split(';')[0].trim(),
+          data: base64,
+        },
       };
     }
 
@@ -79,33 +110,24 @@ export async function POST(req: NextRequest) {
     const contents = audioPart ? [audioPart, userMessage] : [userMessage];
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
+      model: 'gemini-2.5-flash',
       contents,
       config: {
         systemInstruction: DIRECTCARE_SYSTEM_PROMPT,
-        responseMimeType: 'application/json'
-      }
+        responseMimeType: 'application/json',
+      },
     });
 
     const parsed = JSON.parse(response.text || '{}');
     return NextResponse.json({
       ...parsed,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Handover API error:', error);
     return NextResponse.json(
-      {
-        summary: 'Voice memo processed with standard clinical protocol.',
-        spokenResponse: 'I have logged your shift notes into the system. All task updates have been saved to the care ledger.',
-        completedTasks: ['Personal care protocol', 'Transfer assistance', 'Safety check'],
-        skinIntegrityNotes: 'Checked and documented clear.',
-        bowelBladderNotes: 'Routine care completed without complications.',
-        suppliesNeeded: ['Gloves'],
-        redFlags: [],
-        error: error.message
-      },
-      { status: 200 }
+      { error: 'Failed to process shift handover audio.' },
+      { status: 500 }
     );
   }
 }

@@ -98,7 +98,7 @@ export default function MasterDashboardSuiteLayout({
   const navItems = ROLE_NAV_CONFIG[currentRole] || ROLE_NAV_CONFIG.auditor;
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white flex flex-col antialiased selection:bg-cyan-500 selection:text-black">
+    <div className="min-h-screen bg-[#155dfc] text-black flex flex-col antialiased selection:bg-black selection:text-white">
       
       {/* ---------------------------------------------------------------------
           A. PERSISTENT ONBOARDING MODAL
@@ -114,7 +114,7 @@ export default function MasterDashboardSuiteLayout({
       {/* ---------------------------------------------------------------------
           B. GLOBAL HEADER BAR
       --------------------------------------------------------------------- */}
-      <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#020617]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 w-full border-b border-black/20 bg-[#155dfc]/90 backdrop-blur-xl text-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           
           {/* Brand Logo & Platform Subtitle */}

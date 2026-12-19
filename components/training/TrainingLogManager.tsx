@@ -258,12 +258,31 @@ export default function TrainingLogManager({ employerId, attendants, existingLog
 
               <div>
                 <label className="block text-slate-500 mb-1">Skill / Protocol Title</label>
-                <input name="skillTitle" required placeholder="e.g., Arjo Maxi Sky & Loop Setup" className="w-full min-h-[44px] px-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input 
+                  name="skillTitle" 
+                  required 
+                  placeholder="e.g., Arjo Maxi Sky & Loop Setup" 
+                  onChange={(e) => {
+                    // Auto-capitalize first letter of each word (Title Case)
+                    const val = e.target.value;
+                    e.target.value = val.replace(/\b\w/g, char => char.toUpperCase());
+                  }}
+                  className="w-full min-h-[44px] px-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" 
+                />
               </div>
 
               <div>
                 <label className="block text-slate-500 mb-1">Equipment Model (Optional)</label>
-                <input name="equipmentModel" placeholder="e.g., Arjo 4-point spreader bar / Green Loop" className="w-full min-h-[44px] px-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input 
+                  name="equipmentModel" 
+                  placeholder="e.g., Arjo 4-point Spreader Bar / Green Loop" 
+                  onChange={(e) => {
+                    // Auto-capitalize first letter of each word (Title Case)
+                    const val = e.target.value;
+                    e.target.value = val.replace(/\b\w/g, char => char.toUpperCase());
+                  }}
+                  className="w-full min-h-[44px] px-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" 
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -279,10 +298,33 @@ export default function TrainingLogManager({ employerId, attendants, existingLog
 
               <div>
                 <label className="block text-slate-500 mb-1">Training Observations & Notes</label>
-                <textarea name="notes" rows={2} placeholder="Attendant demonstrated 3 successful independent transfers..." className="w-full p-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+                <textarea 
+                  name="notes" 
+                  rows={2} 
+                  placeholder="Attendant demonstrated 3 successful independent transfers..." 
+                  onChange={(e) => {
+                    // Auto-capitalize first letter of the first word (Sentence Case)
+                    const val = e.target.value;
+                    if (val.length > 0) {
+                      e.target.value = val.charAt(0).toUpperCase() + val.slice(1);
+                    }
+                  }}
+                  className="w-full p-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" 
+                />
               </div>
 
-              <div className="flex gap-3 pt-4">
+              {/* Sign & Lock Explanation Box */}
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-normal leading-relaxed space-y-1">
+                <div className="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                  <FileCheck className="w-4 h-4 text-emerald-700" />
+                  <span>What is "Sign & Lock Record"?</span>
+                </div>
+                <p>
+                  Clicking <strong>Sign & Lock Record</strong> appends your digital signature to this WSIB / CILT training entry and locks it to prevent retro-active editing, satisfying CILT audit and liability compliance requirements.
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="flex-1 min-h-[44px] border border-slate-300 rounded-xl text-slate-700 font-bold hover:bg-slate-50 cursor-pointer">
                   Cancel
                 </button>

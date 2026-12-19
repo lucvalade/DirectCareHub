@@ -1,0 +1,32 @@
+# DirectCare Hub (SelfCareHub)
+> Specialized Canadian attendant care automation, compliance, and payroll suite designed for self-managed direct funding programs.
+
+DirectCare Hub is a compliant operational and payroll engine built for Canadian self-managers who employ their own Personal Support Workers (PSWs) and attendants under provincial direct funding initiatives. The platform is 100% eligible for reimbursement through government administrative and bookkeeping allowances.
+
+## Supported Jurisdictions & Programs
+- **Ontario**: Centre for Independent Living in Toronto (CILT) Direct Funding Program
+- **British Columbia**: Choice in Supports for Independent Living (CSIL)
+- **Alberta**: Alberta Health Services Self-Managed Care (SMC)
+
+## Core Capabilities
+- **CPA Standard 005 EFT Direct Deposit**: Generates 1464-byte automated direct deposit files (Credit 200) and electronic reversal files (Code 201) compatible with major Canadian chartered banks.
+- **CRA & Service Canada Compliance**: Automates CRA Form PD7A payroll remittance schedules, T4 XML Internet File Transfer submissions (T619 schema), and Service Canada Record of Employment (ROE Web v2.0) XML exports.
+- **Geofenced Shift Tracking**: Enforces a 50-meter Haversine GPS radius around care residences for shift start and conclusion, ensuring audit-proof documentation.
+- **Offline-First Resilience**: Uses client-side IndexedDB caching (`shifts_queue`) to log clock-ins, clock-outs, and Activities of Daily Living (ADL) runbook tasks without cellular service, automatically replaying data upon reconnection.
+- **Allocation Burn-Rate Engine**: Real-time variance monitoring tracking authorized quarterly ministry allocations against gross wages, statutory remittances (CPP/EI/WSIB), and administrative fees to prevent funding shortfalls.
+
+## Pricing Tiers (Funded by Ministry Administrative Budgets)
+- **Self-Manager Basic** ($49/mo): Up to 3 attendants, 50m Haversine GPS geofence, ADL Care runbooks, IndexedDB offline buffer, printable CRA paystubs.
+- **Compliance & Direct Deposit** ($89/mo): Unlimited attendants, Payments Canada CPA 005 EFT batches, Code 201 reversals, CRA PD7A and T4 XML, Service Canada ROE Web v2.0 XML, CILT burn-rate monitor. (Most popular; 100% ministry eligible).
+- **Bookkeeper / Agency Pro** ($189/mo): Multi-client console (includes 10 client accounts), unified account switcher, batch CPA 005 exports, master CILT quarterly manifests.
+
+## Technical Architecture
+- **Framework**: Next.js (App Router), React, Tailwind CSS (Pro-Dark Glassmorphism 2.0).
+- **Validation**: Zod runtime schema validation.
+- **PWA Name**: SelfCareHub (standalone desktop and mobile installation).
+- **Publisher**: VertexAgent.io (Hamilton, Ontario, Canada).
+
+## Reference Links
+- [Platform Pricing](/pricing): Detailed feature comparison and administrative allowance eligibility.
+- [Knowledge Base](/docs): Comprehensive operational guides for Care Employers, PSWs, and Specialized Bookkeepers.
+- [FAQ & Help Center](/faq): Frequently asked questions on CILT, CSIL, overtime calculations, and geofence verification.

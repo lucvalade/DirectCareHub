@@ -13,7 +13,8 @@ export interface StorageUploadResult {
  * Falls back gracefully to base64 encoding if Storage is unconfigured or offline.
  */
 export async function uploadAudioToStorage(audioBlob: Blob, shiftId: string): Promise<StorageUploadResult> {
-  const fileName = `handovers/${shiftId}/${uuidv4()}.webm`;
+  const safeShiftId = shiftId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128) || 'unknown_shift';
+  const fileName = `handovers/${safeShiftId}/${uuidv4()}.webm`;
 
   try {
     const storageRef = ref(storage, fileName);

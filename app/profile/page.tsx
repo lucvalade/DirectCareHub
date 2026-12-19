@@ -292,6 +292,41 @@ export default function ProfilePage() {
         </form>
 
         <AudioAlertSettings />
+
+        {/* Setup Checklist & Onboarding + Contact Admin Block */}
+        <div className="bg-[#155dfc] text-black rounded-3xl p-6 md:p-8 shadow-lg border-2 border-black/20 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-4">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-black/70 bg-white/40 px-2.5 py-0.5 rounded-full inline-block mb-1">
+                Program Operations
+              </span>
+              <h2 className="text-xl font-black text-black">Setup Checklist & Onboarding</h2>
+              <p className="text-xs font-semibold text-black/80">
+                Review your program onboarding milestones and connect directly with platform support.
+              </p>
+            </div>
+            <a
+              href="/onboarding"
+              className="px-4 py-2.5 bg-black text-white hover:bg-slate-900 text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition shrink-0"
+            >
+              <Settings className="w-4 h-4 text-cyan-300" />
+              <span>Launch Onboarding Wizard</span>
+            </a>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+            <div className="text-xs font-medium text-black/80">
+              Need assistance with provincial program compliance or platform issues?
+            </div>
+            <a
+              href="/docs?contact=true"
+              className="px-4 py-2.5 bg-white text-black hover:bg-slate-100 text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition shrink-0 border border-black/20"
+            >
+              <Mail className="w-4 h-4 text-[#155dfc]" />
+              <span>Contact Admin</span>
+            </a>
+          </div>
+        </div>
       </main>
     </div>
   );

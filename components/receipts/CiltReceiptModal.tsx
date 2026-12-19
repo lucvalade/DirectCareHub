@@ -23,10 +23,7 @@ export default function CiltReceiptModal({ receipt, onClose }: CiltReceiptModalP
   const printableRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
-    const printContent = printableRef.current?.innerHTML;
-    const originalContent = document.body.innerHTML;
-
-    if (printContent) {
+    if (printableRef.current) {
       window.print();
     }
   };

@@ -276,7 +276,7 @@ export default function SharedCalendarPage() {
         </div>
 
         {/* Calendar Grid */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border-2 border-[#155dfc] overflow-hidden">
           
           {/* Day Headers */}
           <div className="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center py-3 text-xs font-bold text-slate-600 uppercase tracking-wider">

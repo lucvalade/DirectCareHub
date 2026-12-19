@@ -12,7 +12,7 @@ export function InstallBanner() {
   return (
     <aside
       aria-label="Install Desktop App"
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-xl p-4 sm:p-5 rounded-3xl bg-[#020617]/95 border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl text-white transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed top-18 sm:top-22 lg:top-auto lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-xl p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#020617]/95 border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl text-white transition-all animate-in fade-in slide-in-from-top-4 lg:slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-center justify-between gap-4">
         {/* Left: App Icon & Descriptor */}

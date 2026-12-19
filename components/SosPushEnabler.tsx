@@ -5,8 +5,7 @@ import { Bell, BellOff, Loader2 } from 'lucide-react';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/lib/firebase/firebaseConfig';
 
-const VAPID_PUBLIC_KEY = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string) || 
-  'BKgjeitAV81NnpHGdvBtHe_V8sowXWzjqsEPPT7_nNyDr6QerS3ZGN6O6YEv1XuZWchYWGuCwLhwETuQn1jB9gM';
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || '';
 
 // Helper to convert VAPID string for the PushManager
 function urlBase64ToUint8Array(base64String: string) {
@@ -23,6 +22,7 @@ function urlBase64ToUint8Array(base64String: string) {
 export default function SosPushEnabler({ attendantId }: { attendantId: string }) {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window) {
@@ -38,16 +38,23 @@ export default function SosPushEnabler({ attendantId }: { attendantId: string })
 
   const handleSubscribe = async () => {
     setLoading(true);
+    setStatusMessage(null);
     try {
+      if (!VAPID_PUBLIC_KEY) {
+        setStatusMessage('Push notifications are not configured for this environment yet.');
+        setLoading(false);
+        return;
+      }
+
       if (!('Notification' in window)) {
-        alert("This browser does not support desktop notifications.");
+        setStatusMessage('This browser does not support desktop notifications.');
         setLoading(false);
         return;
       }
 
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
-        alert("Push notifications were denied. Please enable them in browser settings.");
+        setStatusMessage('Push notifications were denied. Please enable them in browser settings.');
         setLoading(false);
         return;
       }
@@ -70,25 +77,33 @@ export default function SosPushEnabler({ attendantId }: { attendantId: string })
 
       setIsSubscribed(true);
     } catch (error) {
-      console.error("Failed to subscribe to Web Push:", error);
+      console.error('Failed to subscribe to Web Push:', error);
+      setStatusMessage('Unable to enable SOS push alerts right now.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <button
-      id="sos-push-enabler-button"
-      onClick={handleSubscribe}
-      disabled={isSubscribed || loading}
-      className={`flex items-center gap-2 px-4 py-3 rounded-lg font-semibold transition-all ${
-        isSubscribed 
-          ? 'bg-emerald-100 text-emerald-800 cursor-default' 
-          : 'bg-[#0224bb] text-white hover:bg-blue-800'
-      }`}
-    >
-      {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : isSubscribed ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
-      {isSubscribed ? 'SOS Alerts Active' : 'Enable Emergency SOS Alerts'}
-    </button>
+    <div className="flex flex-col gap-1.5">
+      <button
+        id="sos-push-enabler-button"
+        onClick={handleSubscribe}
+        disabled={isSubscribed || loading}
+        className={`flex items-center gap-2 px-4 py-3 rounded-lg font-semibold transition-all ${
+          isSubscribed
+            ? 'bg-emerald-100 text-emerald-800 cursor-default'
+            : 'bg-[#0224bb] text-white hover:bg-blue-800'
+        }`}
+      >
+        {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : isSubscribed ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
+        {isSubscribed ? 'SOS Alerts Active' : 'Enable Emergency SOS Alerts'}
+      </button>
+      {statusMessage && (
+        <p className="text-xs text-amber-600 font-medium" role="status">
+          {statusMessage}
+        </p>
+      )}
+    </div>
   );
 }

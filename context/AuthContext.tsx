@@ -58,7 +58,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const savedProfile = localStorage.getItem("directcare_active_user");
+      const sessionStart = localStorage.getItem("directcare_session_timestamp");
+      const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+
       if (savedProfile) {
+        if (sessionStart) {
+          const elapsed = Date.now() - parseInt(sessionStart, 10);
+          if (elapsed > SIX_HOURS_MS) {
+            localStorage.removeItem("directcare_active_user");
+            localStorage.removeItem("directcare_session_timestamp");
+            setUserProfile(null);
+            return;
+          }
+        }
         try {
           setUserProfile(JSON.parse(savedProfile));
         } catch (e) {
@@ -68,11 +80,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
+  // Periodic check to enforce 6-hour session logout while tab is open
+  useEffect(() => {
+    if (typeof window === "undefined" || !userProfile) return;
+
+    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+    const interval = setInterval(() => {
+      const sessionStart = localStorage.getItem("directcare_session_timestamp");
+      if (sessionStart) {
+        const elapsed = Date.now() - parseInt(sessionStart, 10);
+        if (elapsed > SIX_HOURS_MS) {
+          signOut();
+        }
+      }
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [userProfile]);
+
   const loginAsDemoUser = (role: UserRole) => {
     const profile = DEMO_USERS[role] || DEMO_USERS.employer;
     setUserProfile(profile);
     if (typeof window !== "undefined") {
       localStorage.setItem("directcare_active_user", JSON.stringify(profile));
+      localStorage.setItem("directcare_session_timestamp", Date.now().toString());
     }
   };
 
@@ -81,6 +112,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return new Promise<void>((resolve) => {
       setTimeout(() => {
         if (typeof window !== "undefined") {
+          localStorage.setItem("directcare_session_timestamp", Date.now().toString());
           const stored = localStorage.getItem(`directcare_profile_${email.toLowerCase()}`);
           if (stored) {
             try {
@@ -140,6 +172,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (typeof window !== "undefined") {
           localStorage.setItem(`directcare_profile_${profile.email}`, JSON.stringify(profile));
           localStorage.setItem("directcare_active_user", JSON.stringify(profile));
+          localStorage.setItem("directcare_session_timestamp", Date.now().toString());
         }
         setUserProfile(profile);
         setLoading(false);
@@ -154,7 +187,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setTimeout(() => {
         const mockProfile: UserProfile = {
           uid: `${provider}_user_${Math.random().toString(36).substr(2, 9)}`,
-          email: `lucgvalade@gmail.com`,
+          email: `luc.valade@gmail.com`,
           displayName: "Luc Valade",
           role: "employer",
           phone: "416-555-0101",
@@ -163,8 +196,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         };
         // Persist it
         if (typeof window !== "undefined") {
-          localStorage.setItem(`directcare_profile_lucgvalade@gmail.com`, JSON.stringify(mockProfile));
+          localStorage.setItem(`directcare_profile_luc.valade@gmail.com`, JSON.stringify(mockProfile));
           localStorage.setItem("directcare_active_user", JSON.stringify(mockProfile));
+          localStorage.setItem("directcare_session_timestamp", Date.now().toString());
         }
         setUserProfile(mockProfile);
         setLoading(false);
@@ -177,6 +211,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUserProfile(null);
     if (typeof window !== "undefined") {
       localStorage.removeItem("directcare_active_user");
+      localStorage.removeItem("directcare_session_timestamp");
     }
   };
 

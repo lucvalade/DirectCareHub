@@ -27,28 +27,50 @@ export async function fetchExpenses(): Promise<{ data: ExpenseClaim[]; error?: s
   }
 }
 
+const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
+const ALLOWED_RECEIPT_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+};
+
 // User-requested: submitExpense with FormData
 export async function submitExpense(formData: FormData): Promise<{ success: boolean; error?: string }> {
   try {
-    const file = formData.get('receipt') as File | null;
-    const attendantId = formData.get('attendantId') as string;
-    const attendantName = (formData.get('attendantName') as string) || 'Elena Rostova (Lead PSW)';
-    const employerId = formData.get('employerId') as string;
-    const dateIncurred = formData.get('dateIncurred') as string;
+    const fileEntry = formData.get('receipt');
+    const file = fileEntry instanceof File ? fileEntry : null;
+    const attendantId = String(formData.get('attendantId') || '').trim();
+    const attendantName = String(formData.get('attendantName') || 'Elena Rostova (Lead PSW)').trim().slice(0, 120);
+    const employerId = String(formData.get('employerId') || '').trim();
+    const dateIncurred = String(formData.get('dateIncurred') || '').trim();
     const category = formData.get('category') as ExpenseCategory;
-    const amount = parseFloat(formData.get('amount') as string);
-    const description = formData.get('description') as string;
+    const amount = parseFloat(String(formData.get('amount') || ''));
+    const description = String(formData.get('description') || '').trim().slice(0, 1000);
 
-    if (!attendantId || !employerId || !amount || !dateIncurred) {
-      throw new Error('Missing required expense fields.');
+    if (!attendantId || !employerId || !dateIncurred || !Number.isFinite(amount) || amount <= 0 || amount > 100000) {
+      throw new Error('Invalid or missing required expense fields.');
+    }
+
+    if (!SAFE_ID_REGEX.test(employerId) || !SAFE_ID_REGEX.test(attendantId)) {
+      throw new Error('Invalid employer or attendant identifier.');
     }
 
     let receipt_url = '';
 
     if (file && file.size > 0) {
+      if (file.size > MAX_RECEIPT_BYTES) {
+        throw new Error('Receipt file exceeds the 10MB limit.');
+      }
+      const ext = ALLOWED_RECEIPT_TYPES[file.type];
+      if (!ext) {
+        throw new Error('Unsupported receipt file type. Allowed formats: JPEG, PNG, WebP, or PDF.');
+      }
+
       const buffer = Buffer.from(await file.arrayBuffer());
-      const fileName = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-      const filePath = `expenses/${employerId}/${attendantId}/${fileName}`;
+      const safeFileName = `${Date.now()}_${crypto.randomUUID()}.${ext}`;
+      const filePath = `expenses/${employerId}/${attendantId}/${safeFileName}`;
       const bucket = adminStorage.bucket();
       const fileRef = bucket.file(filePath);
 
@@ -79,7 +101,7 @@ export async function submitExpense(formData: FormData): Promise<{ success: bool
     return { success: true };
   } catch (error: any) {
     console.error('Error submitting expense via FormData:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: error.message || 'Failed to submit expense' };
   }
 }
 

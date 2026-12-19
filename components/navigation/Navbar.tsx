@@ -20,11 +20,15 @@ import {
   Menu, 
   X,
   Clock,
-  UserCheck
+  UserCheck,
+  HelpCircle,
+  Search as SearchIcon,
+  FileQuestion
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import EmergencySosButton from "./EmergencySosButton";
 import ComingSoonModal from "@/components/ComingSoonModal";
+import GlobalSearchModal from "@/components/search/GlobalSearchModal";
 
 interface NavbarProps {
   userRole?: string;
@@ -51,6 +55,7 @@ export default function Navbar({
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [payrollDropdownOpen, setPayrollDropdownOpen] = useState(false);
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
   const payrollRef = useRef<HTMLDivElement>(null);
@@ -135,6 +140,7 @@ export default function Navbar({
   const isBillingActive = pathname?.startsWith("/settings/billing");
   const isPricingActive = pathname?.startsWith("/pricing");
   const isOnboardingActive = pathname?.startsWith("/onboarding");
+  const isDocsActive = pathname?.startsWith("/docs");
 
   return (
     <nav className="bg-white border-b border-slate-200 sticky top-0 z-40 w-full shadow-xs">
@@ -265,7 +271,7 @@ export default function Navbar({
             {/* Hover Explanation Popover (Only when dropdown is closed) */}
             {!payrollDropdownOpen && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-2xl shadow-2xl border border-slate-700 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 text-left">
-                <div className="font-extrabold text-cyan-300 text-xs mb-1">Payroll & Remittance Engine</div>
+                <div className="font-extrabold text-cyan-300 text-xs mb-1">Payroll & Remittance</div>
                 <div className="text-[11px] text-slate-300 leading-snug font-normal">
                   Calculate provincial overtime (8/44 & 1.5x/2x), generate CPA 005 direct deposit files, and file CRA PD7A remittances.
                 </div>
@@ -345,7 +351,7 @@ export default function Navbar({
             )}
           </div>
 
-          {/* 5. Attendants */}
+          {/* 5. PSW */}
           {isEmployer && (
             <div className="relative group">
               <Link
@@ -357,12 +363,12 @@ export default function Navbar({
                 }`}
               >
                 <Users className={`w-4 h-4 ${isAttendantsActive ? "text-blue-600" : "text-slate-500"}`} />
-                <span>Attendants</span>
+                <span>PSW</span>
               </Link>
 
               {/* Hover Explanation Popover */}
               <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-2xl shadow-2xl border border-slate-700 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 text-left">
-                <div className="font-extrabold text-cyan-300 text-xs mb-1">Attendant Roster & Credentials</div>
+                <div className="font-extrabold text-cyan-300 text-xs mb-1">PSW Roster & Credentials</div>
                 <div className="text-[11px] text-slate-300 leading-snug font-normal">
                   Manage attendant profiles, hourly wage structures, WSIB lift training certifications, and contact details.
                 </div>
@@ -371,7 +377,77 @@ export default function Navbar({
             </div>
           )}
 
-          {/* 6. Vault */}
+          {/* 6. Help (Right of PSW) */}
+          <div className="relative group">
+            <Link
+              href="/docs"
+              className={`min-h-[48px] px-3.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 cursor-pointer ${
+                isDocsActive && !pathname?.startsWith("/faq")
+                  ? "bg-blue-50 text-blue-700 font-extrabold"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <HelpCircle className={`w-4 h-4 ${isDocsActive && !pathname?.startsWith("/faq") ? "text-blue-600" : "text-slate-500"}`} />
+              <span>Help</span>
+            </Link>
+
+            {/* Hover Explanation Popover */}
+            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-2xl shadow-2xl border border-slate-700 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 text-left">
+              <div className="font-extrabold text-cyan-300 text-xs mb-1">SelfCareHub Knowledge Base</div>
+              <div className="text-[11px] text-slate-300 leading-snug font-normal">
+                Role-based documentation, PWA desktop setup guides, 50m geofence rules, CPA 005 direct deposit setup, and CRA / ROE export instructions.
+              </div>
+              <div className="absolute -top-1 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-900" />
+            </div>
+          </div>
+
+          {/* 7. FAQ */}
+          <div className="relative group">
+            <Link
+              href="/faq"
+              className={`min-h-[48px] px-3.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 cursor-pointer ${
+                pathname?.startsWith("/faq")
+                  ? "bg-blue-50 text-blue-700 font-extrabold"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <FileQuestion className={`w-4 h-4 ${pathname?.startsWith("/faq") ? "text-blue-600" : "text-slate-500"}`} />
+              <span>FAQ</span>
+            </Link>
+
+            {/* Hover Explanation Popover */}
+            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-2xl shadow-2xl border border-slate-700 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 text-left">
+              <div className="font-extrabold text-cyan-300 text-xs mb-1">Frequently Asked Questions</div>
+              <div className="text-[11px] text-slate-300 leading-snug font-normal">
+                Quick answers on CILT funding rules, provincial overtime formulas, 50m geofence rules, and emergency SOS broadcasts.
+              </div>
+              <div className="absolute -top-1 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-900" />
+            </div>
+          </div>
+
+          {/* 8. Search (Placed directly to the right of FAQ) */}
+          <div className="relative group">
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(true)}
+              className="min-h-[48px] px-3.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 cursor-pointer text-slate-600 hover:bg-blue-50 hover:text-[#155dfc]"
+            >
+              <SearchIcon className="w-4 h-4 text-[#155dfc]" />
+              <span className="font-extrabold">Search</span>
+              <span className="hidden xl:inline text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md border border-slate-200 font-mono">⌘K</span>
+            </button>
+
+            {/* Hover Explanation Popover */}
+            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-2xl shadow-2xl border border-slate-700 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-50 text-left">
+              <div className="font-extrabold text-cyan-300 text-xs mb-1">Global Data Search</div>
+              <div className="text-[11px] text-slate-300 leading-snug font-normal">
+                Search all current DirectCare Hub data in real-time including Knowledge Base, PSW roster, care runbooks, timesheets, and vault documents.
+              </div>
+              <div className="absolute -top-1 left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-900" />
+            </div>
+          </div>
+
+          {/* 7. Vault */}
           <div className="relative group">
             <Link
               href="/vault"
@@ -395,7 +471,7 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* 7. Setup Checklist & Onboarding (LINK FOR EVERYONE) */}
+          {/* 8. Setup Checklist & Onboarding (LINK FOR EVERYONE) */}
           <div className="relative group">
             <Link
               href="/onboarding"
@@ -535,6 +611,14 @@ export default function Navbar({
                     >
                       <Sparkles className="w-4 h-4 text-amber-500" />
                       <span>Setup Checklist & Onboarding</span>
+                    </Link>
+                    <Link
+                      href="/docs?contact=true"
+                      onClick={() => setProfileDropdownOpen(false)}
+                      className="px-4 py-2.5 hover:bg-slate-50 text-blue-700 flex items-center gap-2.5 transition"
+                    >
+                      <HelpCircle className="w-4 h-4 text-blue-600" />
+                      <span>Contact Admin</span>
                     </Link>
                   </div>
 
@@ -676,7 +760,7 @@ export default function Navbar({
                 }`}
               >
                 <Users className="w-4.5 h-4.5 text-blue-600" />
-                <span>Attendants Team</span>
+                <span>PSW Team</span>
               </Link>
             )}
 
@@ -702,15 +786,49 @@ export default function Navbar({
               <span>Setup Wizard & Onboarding Checklist</span>
             </Link>
 
+            <Link
+              href="/docs"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition cursor-pointer ${
+                isDocsActive && !pathname?.startsWith("/faq") ? "bg-blue-50 text-blue-700 font-extrabold" : "bg-slate-50 hover:bg-slate-100 text-slate-800"
+              }`}
+            >
+              <HelpCircle className="w-4.5 h-4.5 text-blue-600" />
+              <span>SelfCareHub Knowledge Base</span>
+            </Link>
+
+            <Link
+              href="/faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition cursor-pointer ${
+                pathname?.startsWith("/faq") ? "bg-blue-50 text-blue-700 font-extrabold" : "bg-slate-50 hover:bg-slate-100 text-slate-800"
+              }`}
+            >
+              <FileQuestion className="w-4.5 h-4.5 text-blue-600" />
+              <span>Frequently Asked Questions (FAQ)</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSearchModalOpen(true);
+              }}
+              className="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 bg-blue-50 hover:bg-blue-100 text-[#155dfc] font-extrabold transition cursor-pointer"
+            >
+              <SearchIcon className="w-4.5 h-4.5 text-[#155dfc]" />
+              <span>Search All System Data</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 setComingSoonOpen(true);
               }}
-              className="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#155dfc] font-extrabold transition cursor-pointer"
+              className="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold transition cursor-pointer"
             >
-              <Sparkles className="w-4.5 h-4.5 text-[#155dfc] animate-pulse" />
+              <Sparkles className="w-4.5 h-4.5 text-slate-500 animate-pulse" />
               <span>Coming Soon</span>
             </button>
 
@@ -746,6 +864,9 @@ export default function Navbar({
 
       {/* Early Access Coming Soon Modal */}
       <ComingSoonModal isOpen={comingSoonOpen} onClose={() => setComingSoonOpen(false)} />
+
+      {/* Global Data Search Modal */}
+      <GlobalSearchModal isOpen={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
 
     </nav>
   );

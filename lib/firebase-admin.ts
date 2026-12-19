@@ -1,4 +1,6 @@
-import * as admin from 'firebase-admin';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 // Simple In-Memory Database fallback to ensure zero server crashes when Firebase is not provisioned
 class MockDocument {
@@ -135,11 +137,11 @@ function initAdminSDK() {
     const hasServiceAccount = process.env.FIREBASE_CONFIG || process.env.GOOGLE_APPLICATION_CREDENTIALS;
     
     if (hasServiceAccount) {
-      if (admin.apps.length === 0) {
-        admin.initializeApp();
+      if (getApps().length === 0) {
+        initializeApp();
       }
-      dbInstance = admin.firestore();
-      storageInstance = admin.storage();
+      dbInstance = getFirestore();
+      storageInstance = getStorage();
       return { db: dbInstance, storage: storageInstance };
     }
   } catch (err) {
